@@ -34,7 +34,7 @@ class ListOrderTracesUseCaseTest {
     @Test
     void shouldReturnTheTracesOfTheOrder() {
         List<OrderTrace> traces = List.of(
-                new OrderTrace(ORDER_ID, null, OrderStatus.PENDING, null, Instant.parse("2026-12-16T10:00:00Z")));
+                new OrderTrace(ORDER_ID, 1L, null, OrderStatus.PENDING, null, Instant.parse("2026-12-16T10:00:00Z")));
         when(orderTraceRepository.findByOrderId(ORDER_ID)).thenReturn(traces);
 
         List<OrderTrace> result = listOrderTracesUseCase.listOrderTraces(ORDER_ID);

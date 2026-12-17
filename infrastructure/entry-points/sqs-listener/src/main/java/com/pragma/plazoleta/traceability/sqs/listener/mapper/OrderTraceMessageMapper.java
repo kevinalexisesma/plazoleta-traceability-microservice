@@ -10,6 +10,7 @@ public final class OrderTraceMessageMapper {
     public static OrderTrace toDomain(OrderTraceMessage message) {
         return OrderTrace.builder()
                 .orderId(message.orderId())
+                .restaurantId(message.restaurantId())
                 .previousStatus(message.previousStatus())
                 .newStatus(message.newStatus())
                 .employeeId(message.employeeId())

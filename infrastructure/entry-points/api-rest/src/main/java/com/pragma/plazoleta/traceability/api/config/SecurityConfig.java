@@ -43,6 +43,8 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .requestMatchers(HttpMethod.GET, OrderTraceRouterRest.TRACES_PATH)
                         .hasAuthority(Role.CLIENT.name())
+                        .requestMatchers(HttpMethod.GET, OrderTraceRouterRest.EFFICIENCY_PATH)
+                        .hasAuthority(Role.OWNER.name())
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(resourceServer -> resourceServer
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))

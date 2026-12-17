@@ -31,7 +31,7 @@ class RecordOrderTraceUseCaseTest {
     private RecordOrderTraceUseCase recordOrderTraceUseCase;
 
     private static OrderTrace validTrace() {
-        return new OrderTrace(7L, OrderStatus.PENDING, OrderStatus.IN_PREPARATION, 20L, CHANGED_AT);
+        return new OrderTrace(7L, 1L, OrderStatus.PENDING, OrderStatus.IN_PREPARATION, 20L, CHANGED_AT);
     }
 
     @Test
@@ -45,7 +45,7 @@ class RecordOrderTraceUseCaseTest {
 
     @Test
     void shouldSaveTheCreationOfAnOrderWithoutPreviousStatusNorEmployee() {
-        OrderTrace creation = new OrderTrace(7L, null, OrderStatus.PENDING, null, CHANGED_AT);
+        OrderTrace creation = new OrderTrace(7L, 1L, null, OrderStatus.PENDING, null, CHANGED_AT);
 
         recordOrderTraceUseCase.recordOrderTrace(creation);
 
@@ -59,6 +59,17 @@ class RecordOrderTraceUseCaseTest {
         assertThatThrownBy(() -> recordOrderTraceUseCase.recordOrderTrace(orderTrace))
                 .isInstanceOf(DomainValidationException.class)
                 .hasMessage("orderId is required");
+
+        verifyNoInteractions(orderTraceRepository);
+    }
+
+    @Test
+    void shouldRejectATraceWithoutRestaurantId() {
+        OrderTrace orderTrace = validTrace().toBuilder().restaurantId(null).build();
+
+        assertThatThrownBy(() -> recordOrderTraceUseCase.recordOrderTrace(orderTrace))
+                .isInstanceOf(DomainValidationException.class)
+                .hasMessage("restaurantId is required");
 
         verifyNoInteractions(orderTraceRepository);
     }

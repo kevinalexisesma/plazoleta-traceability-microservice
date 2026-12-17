@@ -14,6 +14,7 @@ public final class OrderTraceDataMapper {
         return new OrderTraceData(
                 orderTrace.getOrderId(),
                 orderTrace.getChangedAt().toEpochMilli(),
+                orderTrace.getRestaurantId(),
                 orderTrace.getPreviousStatus() == null ? null : orderTrace.getPreviousStatus().name(),
                 orderTrace.getNewStatus().name(),
                 orderTrace.getEmployeeId()
@@ -23,6 +24,7 @@ public final class OrderTraceDataMapper {
     public static OrderTrace toDomain(OrderTraceData data) {
         return OrderTrace.builder()
                 .orderId(data.getOrderId())
+                .restaurantId(data.getRestaurantId())
                 .previousStatus(data.getPreviousStatus() == null ? null : OrderStatus.valueOf(data.getPreviousStatus()))
                 .newStatus(OrderStatus.valueOf(data.getNewStatus()))
                 .employeeId(data.getEmployeeId())

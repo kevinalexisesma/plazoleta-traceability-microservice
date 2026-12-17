@@ -14,6 +14,7 @@ import java.time.Instant;
 public class OrderTrace {
 
     private Long orderId;
+    private Long restaurantId;
     private OrderStatus previousStatus;
     private OrderStatus newStatus;
     private Long employeeId;

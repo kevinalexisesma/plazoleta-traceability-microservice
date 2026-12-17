@@ -1,6 +1,7 @@
 package com.pragma.plazoleta.traceability.api.router;
 
 import com.pragma.plazoleta.traceability.api.config.OpenApiConfig;
+import com.pragma.plazoleta.traceability.api.dto.OrderEfficiencyResponse;
 import com.pragma.plazoleta.traceability.api.dto.OrderTraceResponse;
 import com.pragma.plazoleta.traceability.api.error.GlobalErrorHandler;
 import com.pragma.plazoleta.traceability.api.handler.OrderTraceHandler;
@@ -28,7 +29,9 @@ import static org.springframework.web.servlet.function.RouterFunctions.route;
 public class OrderTraceRouterRest {
 
     public static final String TRACES_PATH = "/api/v1/traces";
+    public static final String EFFICIENCY_PATH = TRACES_PATH + "/efficiency";
     public static final String ORDER_ID_PARAMETER = "orderId";
+    public static final String RESTAURANT_ID_PARAMETER = "restaurantId";
 
     private static final String TRACES_TAG = "Traces";
 
@@ -103,12 +106,82 @@ public class OrderTraceRouterRest {
                                     )
                             }
                     )
+            ),
+            @RouterOperation(
+                    path = EFFICIENCY_PATH,
+                    method = RequestMethod.GET,
+                    operation = @Operation(
+                            operationId = "getOrderEfficiency",
+                            summary = "Show how long each delivered order of a restaurant took and rank the "
+                                    + "employees by their average time",
+                            tags = TRACES_TAG,
+                            security = @SecurityRequirement(name = OpenApiConfig.BEARER_AUTH_SCHEME),
+                            parameters = @Parameter(
+                                    name = RESTAURANT_ID_PARAMETER,
+                                    in = ParameterIn.QUERY,
+                                    required = true,
+                                    description = "Restaurant id",
+                                    schema = @Schema(type = "integer", format = "int64")
+                            ),
+                            responses = {
+                                    @ApiResponse(
+                                            responseCode = "200",
+                                            description = "Delivered orders from the slowest to the fastest and "
+                                                    + "employees from the lowest to the highest average time",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_JSON_VALUE,
+                                                    schema = @Schema(implementation = OrderEfficiencyResponse.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "400",
+                                            description = "Missing or non-numeric restaurant id",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "401",
+                                            description = "Missing, invalid or expired access token",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "403",
+                                            description = "The caller is not an owner",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "500",
+                                            description = "Unexpected error",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    ),
+                                    @ApiResponse(
+                                            responseCode = "503",
+                                            description = "The traceability storage is not available",
+                                            content = @Content(
+                                                    mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE,
+                                                    schema = @Schema(implementation = ProblemDetail.class)
+                                            )
+                                    )
+                            }
+                    )
             )
     })
     public RouterFunction<ServerResponse> orderTraceRoutes(OrderTraceHandler orderTraceHandler,
                                                            GlobalErrorHandler globalErrorHandler) {
         return route()
                 .GET(TRACES_PATH, orderTraceHandler::listOrderTraces)
+                .GET(EFFICIENCY_PATH, orderTraceHandler::getOrderEfficiency)
                 .onError(Exception.class, globalErrorHandler::handle)
                 .build();
     }
